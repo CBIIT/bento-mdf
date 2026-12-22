@@ -430,6 +430,10 @@ defs:
         description: |
           A boolean value (default False). Whether or not a property can accept
           null as a valid value.
+      Range:
+        description: |
+          Inclusive or exclusive numerical boundaries for a numerical property.
+        $ref: "#/defs/rangeSpec"
       Req:
         description: |
           A boolean value (default False or \'No\'). Whether or not data _must_ include a
@@ -843,5 +847,18 @@ defs:
         propertyNames:
           $ref: "#/defs/snake_case_id"
         additionalProperties:
-          $ref: "#/defs/transSpec"          
-                        
+          $ref: "#/defs/transSpec"
+
+  rangeSpec:
+    type: object
+    properties:
+      min:
+        type: number
+      max:
+        type: number
+      exclMin:
+        type: number
+      exclMax:
+        type: number
+    additionalProperties: false
+    minProperties: 1

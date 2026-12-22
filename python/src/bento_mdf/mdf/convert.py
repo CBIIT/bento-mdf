@@ -324,6 +324,20 @@ def process_prop(init: dict, spec: dict, prop: Property) -> None:
         if getattr(prop, attr) is None:
             setattr(prop, attr, default)
 
+    range_spec = spec.get("Range")
+
+    if range_spec:
+        if prop.value_domain not in ("number", "integer"):
+            raise ValueError(
+                f"Range is only valid for numerical property '{prop.handle}'"
+            )
+
+        prop.minimum = range_spec.get("min")
+        prop.maximum = range_spec.get("max")
+        prop.exclusive_minimum = range_spec.get("exclMin")
+        prop.exclusive_maximum = range_spec.get("exclMax")
+
+
 def process_transform(init: dict, spec: dict, tf: Transform) -> None:
     """Additional processing for Transform entities."""
 
@@ -430,6 +444,8 @@ def entity_to_spec(ent: Entity, spec: dict = None) -> dict:
             spec["Enum"] = domain_spec_to_typespec(ent)
         else:
             spec["Type"] = domain_spec_to_typespec(ent)
+        if ent.range:
+            spec["Range"] = ent.range
         if "useNullCDE" in ent.tags and "Term" in spec:
             use_null_cde = ent.tags["useNullCDE"].value
             if "Tags" in spec and "useNullCDE" in spec["Tags"]:

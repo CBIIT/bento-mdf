@@ -272,3 +272,71 @@ PropDefinitions:
     assert validator.load_and_validate_schema()
     assert validator.load_and_validate_yaml()
     assert validator.validate_instance_with_schema()
+
+
+def test_property_range_validates(tmp_path: Path) -> None:
+    model = tmp_path / "range-model.yml"
+    model.write_text(
+        """
+Handle: TEST
+Version: "1.0"
+Nodes: {}
+Relationships: {}
+PropDefinitions:
+  age:
+    Type: integer
+    Range:
+      min: 0
+      max: 120
+""",
+        encoding="utf-8",
+    )
+
+    validator = MDFValidator(
+        test_latest_schema,
+        model,
+        raise_error=True,
+    )
+
+    assert validator.load_and_validate_schema()
+    assert validator.load_and_validate_yaml()
+    assert validator.validate_instance_with_schema()
+
+
+@pytest.mark.parametrize(
+    "range_spec",
+    [
+        "{}",
+        "{minimum: 0}",
+    ],
+)
+def test_invalid_property_range_does_not_validate(
+    tmp_path: Path,
+    range_spec: str,
+) -> None:
+    model = tmp_path / "invalid-range-model.yml"
+    model.write_text(
+        f"""
+Handle: TEST
+Version: "1.0"
+Nodes: {{}}
+Relationships: {{}}
+PropDefinitions:
+  age:
+    Type: integer
+    Range: {range_spec}
+""",
+        encoding="utf-8",
+    )
+
+    validator = MDFValidator(
+        test_latest_schema,
+        model,
+        raise_error=True,
+    )
+
+    assert validator.load_and_validate_schema()
+    assert validator.load_and_validate_yaml()
+
+    with pytest.raises(ValidationError):
+        validator.validate_instance_with_schema()
